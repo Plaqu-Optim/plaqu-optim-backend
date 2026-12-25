@@ -1,6 +1,27 @@
 """Application HTTP ; les règles métier appartiennent au moteur."""
+from contextlib import asynccontextmanager
+import os
+from pathlib import Path
 from fastapi import FastAPI
 from app.routes.health import router as health_router
+from app.routes.runs import router as runs_router
+from app.services.run_engine import Runner, run_engine
+from app.storage.runs import RunStore
 
-app = FastAPI(title="Plaqu'Optim API", version="0.1.0")
-app.include_router(health_router)
+def create_app(database_path: str | Path | None = None, runner: Runner | None = None) -> FastAPI:
+    store = RunStore(database_path if database_path is not None else os.getenv("PLAQU_OPTIM_RUNS_DB", "data/runs.sqlite3"))
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI):
+        store.initialize()
+        yield
+
+    application = FastAPI(title="Plaqu'Optim API", version="0.1.0", lifespan=lifespan)
+    application.state.run_store = store
+    application.state.run_engine = runner if runner is not None else run_engine
+    application.include_router(health_router)
+    application.include_router(runs_router)
+    return application
+
+
+app = create_app()

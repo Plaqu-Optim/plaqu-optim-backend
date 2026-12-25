@@ -1,6 +1,6 @@
 # plaqu-optim-backend
 
-API FastAPI. Seul `GET /health` est disponible à ce stade. `/optimize` et `/compare` seront ajoutés avec le contrat commun et le moteur.
+API FastAPI avec `GET /health` et les routes d'historique `/runs`. `/optimize` et `/compare` seront ajoutés avec le contrat commun et le moteur. Le calcul et le rejeu de l'historique nécessitent un moteur/adaptateur disponible.
 
 ## Installation et lancement (PowerShell, Python 3.11+)
 
@@ -20,6 +20,10 @@ Documentation interactive : http://localhost:8000/docs ; santé : http://localho
 
 Depuis ce dossier, installer le clone voisin avec `.venv\Scripts\python.exe -m pip install -e ../plaqu-optim-optimizer`. Fixer une version ou un commit testé lors de l'intégration. Cette dépendance n'est pas encore nécessaire au démarrage.
 
-CORS, configuration applicative et stockage seront configurés avec B5/B8. Aucun paramètre de scénario ne doit être placé dans la configuration du serveur.
+CORS reste à configurer dans B5. La configuration SQLite de B8 est décrite ci-dessous. Aucun paramètre de scénario ne doit être placé dans la configuration du serveur.
 
 Voir [l'architecture](docs/architecture.md) et [le contrat à publier](examples/README.md).
+
+## B8 : historique et rejeu
+
+[Documentation B8](docs/B8.md). Routes `/runs`, `/runs/{id}` et `/runs/{id}/replay`. Le moteur réel et la validation métier restent à brancher via B4/B5. Sans moteur disponible, une requête de calcul reçoit 503 sans créer de résultat fictif.
