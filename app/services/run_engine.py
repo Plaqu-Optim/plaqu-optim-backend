@@ -1,0 +1,41 @@
+"""Adaptateur B8 ; B4 pourra injecter l'appel validé et typé du moteur."""
+from dataclasses import dataclass
+from importlib.metadata import PackageNotFoundError, version
+import os
+from typing import Any, Callable
+from fastapi.encoders import jsonable_encoder
+
+
+class EngineUnavailable(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class EngineExecution:
+    result: dict[str, Any]
+    engine_version: str
+
+
+Runner = Callable[[dict, dict, int | None], EngineExecution]
+
+
+def run_engine(scenario: dict, parameters: dict, seed: int | None) -> EngineExecution:
+    """Ne substitue aucun résultat fictif si B4/O5 sont absents."""
+    try:
+        from plaqu_optim import optimize
+        installed_version = version("plaqu-optim-optimizer")
+    except (ImportError, PackageNotFoundError) as exc:
+        raise EngineUnavailable("Moteur non installé") from exc
+    effective_parameters = dict(parameters)
+    if seed is not None:
+        effective_parameters["seed"] = seed
+    try:
+        result = optimize(scenario, effective_parameters)
+    except NotImplementedError as exc:
+        raise EngineUnavailable("Moteur ou adaptateur non implémenté") from exc
+    encoded = jsonable_encoder(result)
+    if not isinstance(encoded, dict):
+        raise TypeError("Le moteur doit fournir un résultat structuré")
+    # En editable, configurer le commit testé plutôt que la seule version.
+    engine_version = os.getenv("PLAQU_OPTIM_ENGINE_VERSION") or installed_version
+    return EngineExecution(encoded, engine_version)
