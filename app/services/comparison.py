@@ -1,0 +1,33 @@
+"""B7 : soumettre deux copies du même scénario et comparer les résultats."""
+from copy import deepcopy
+
+from app.comparison_models import ComparisonResponse, ComparisonScenario, Differences, Plan
+from app.services.run_engine import Runner
+
+
+def compare_plans(combined: Plan, separated: Plan) -> ComparisonResponse:
+    first, second = combined.indicators, separated.indicators
+    return ComparisonResponse(
+        combined=combined,
+        separated=separated,
+        differences=Differences(
+            visits=len(separated.route) - len(combined.route),
+            distanceKm=second.distanceKm - first.distanceKm,
+            totalCost=second.costBreakdown.total - first.costBreakdown.total,
+            shortageUnits=second.shortage_units - first.shortage_units,
+        ),
+    )
+
+
+def compare_scenario(body: ComparisonScenario, runner: Runner) -> ComparisonResponse:
+    scenario = body.model_dump()
+    parameters = scenario.pop("searchParameters")
+    seed = parameters.pop("seed", None)
+
+    def calculate(mode: str) -> Plan:
+        options = deepcopy(parameters)
+        options["visitMode"] = mode
+        execution = runner(deepcopy(scenario), options, seed)
+        return Plan.model_validate(execution.result)
+
+    return compare_plans(calculate("combined"), calculate("separated"))
