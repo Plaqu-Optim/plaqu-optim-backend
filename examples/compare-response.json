@@ -1,0 +1,85 @@
+{
+  "convention": "separated-minus-combined",
+  "combined": {
+    "route": [
+      {
+        "id": "a1",
+        "hospitalId": "A"
+      },
+      {
+        "id": "b1",
+        "hospitalId": "B"
+      },
+      {
+        "id": "c1",
+        "hospitalId": "C"
+      }
+    ],
+    "indicators": {
+      "distanceKm": 20,
+      "runtimeMs": 0,
+      "expiredUnits": 1,
+      "costBreakdown": {
+        "transport": 20,
+        "shortage": 0,
+        "expiration": 2,
+        "total": 22
+      },
+      "remainingShortages": [
+        {
+          "hospitalId": "C",
+          "category": "Y",
+          "quantity": 0
+        }
+      ]
+    }
+  },
+  "separated": {
+    "route": [
+      {
+        "id": "a1",
+        "hospitalId": "A"
+      },
+      {
+        "id": "b1",
+        "hospitalId": "B"
+      },
+      {
+        "id": "a2",
+        "hospitalId": "A"
+      },
+      {
+        "id": "b2",
+        "hospitalId": "B"
+      },
+      {
+        "id": "c1",
+        "hospitalId": "C"
+      }
+    ],
+    "indicators": {
+      "distanceKm": 26,
+      "runtimeMs": 0,
+      "expiredUnits": 1,
+      "costBreakdown": {
+        "transport": 26,
+        "shortage": 10,
+        "expiration": 2,
+        "total": 38
+      },
+      "remainingShortages": [
+        {
+          "hospitalId": "C",
+          "category": "Y",
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  "differences": {
+    "distanceKm": 6,
+    "visits": 2,
+    "totalCost": 16,
+    "shortageUnits": 1
+  }
+}
