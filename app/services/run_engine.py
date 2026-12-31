@@ -1,4 +1,4 @@
-"""Adaptateur B8 ; B4 pourra injecter l'appel validé et typé du moteur."""
+"""Runner backend vers le moteur optimizer (B4), également utilisé par B8."""
 from dataclasses import dataclass
 from importlib.metadata import PackageNotFoundError, version
 import os
@@ -22,7 +22,8 @@ Runner = Callable[[dict, dict, int | None], EngineExecution]
 def run_engine(scenario: dict, parameters: dict, seed: int | None) -> EngineExecution:
     """Ne substitue aucun résultat fictif si B4/O5 sont absents."""
     try:
-        from plaqu_optim import optimize
+        import plaqu_optim  # noqa: F401 — vérifie la dépendance moteur avant l'adaptateur.
+        from app.services.optimizer_service import optimize_scenario
         installed_version = version("plaqu-optim-optimizer")
     except (ImportError, PackageNotFoundError) as exc:
         raise EngineUnavailable("Moteur non installé") from exc
@@ -30,7 +31,7 @@ def run_engine(scenario: dict, parameters: dict, seed: int | None) -> EngineExec
     if seed is not None:
         effective_parameters["seed"] = seed
     try:
-        result = optimize(scenario, effective_parameters)
+        result = optimize_scenario(scenario, effective_parameters)
     except NotImplementedError as exc:
         raise EngineUnavailable("Moteur ou adaptateur non implémenté") from exc
     encoded = jsonable_encoder(result)

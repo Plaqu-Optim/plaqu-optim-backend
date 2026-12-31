@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from app.services.run_engine import EngineExecution, EngineUnavailable
+from app.services.run_engine import EngineExecution, EngineUnavailable, run_engine
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIO = json.loads((ROOT / "examples" / "scenario_abc.json").read_text(encoding="utf-8"))
@@ -61,3 +61,12 @@ def test_optimize_maps_engine_failure_to_502(tmp_path):
         response = client.post("/optimize", json=SCENARIO)
     assert response.status_code == 502
     assert "detail interne" not in response.text
+
+
+def test_optimize_end_to_end_with_b4_runner(tmp_path):
+    with TestClient(create_app(tmp_path / "runs.db", run_engine)) as client:
+        response = client.post("/optimize", json=SCENARIO)
+
+    assert response.status_code == 200
+    assert response.json()["mode"] == "tabu"
+    assert response.json()["costBreakdown"]["total"] >= 0
