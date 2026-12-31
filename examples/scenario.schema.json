@@ -1,0 +1,303 @@
+{
+  "$defs": {
+    "CostParameters": {
+      "additionalProperties": false,
+      "properties": {
+        "perKm": {
+          "minimum": 0,
+          "title": "Perkm",
+          "type": "number"
+        },
+        "perShortage": {
+          "minimum": 0,
+          "title": "Pershortage",
+          "type": "number"
+        },
+        "perExpired": {
+          "minimum": 0,
+          "title": "Perexpired",
+          "type": "number"
+        }
+      },
+      "required": [
+        "perKm",
+        "perShortage",
+        "perExpired"
+      ],
+      "title": "CostParameters",
+      "type": "object"
+    },
+    "Demand": {
+      "additionalProperties": false,
+      "properties": {
+        "hospitalId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Hospitalid",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "X",
+            "Y"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "quantity": {
+          "minimum": 0,
+          "title": "Quantity",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hospitalId",
+        "category",
+        "quantity"
+      ],
+      "title": "Demand",
+      "type": "object"
+    },
+    "Distance": {
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Origin",
+          "type": "string"
+        },
+        "destination": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Destination",
+          "type": "string"
+        },
+        "km": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Km"
+        }
+      },
+      "required": [
+        "origin",
+        "destination",
+        "km"
+      ],
+      "title": "Distance",
+      "type": "object"
+    },
+    "Hospital": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Hospital",
+      "type": "object"
+    },
+    "Link": {
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Origin",
+          "type": "string"
+        },
+        "destination": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Destination",
+          "type": "string"
+        }
+      },
+      "required": [
+        "origin",
+        "destination"
+      ],
+      "title": "Link",
+      "type": "object"
+    },
+    "Lot": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "hospitalId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Hospitalid",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "X",
+            "Y"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "quantity": {
+          "minimum": 0,
+          "title": "Quantity",
+          "type": "integer"
+        },
+        "expiresOn": {
+          "format": "date",
+          "title": "Expireson",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "hospitalId",
+        "category",
+        "quantity",
+        "expiresOn"
+      ],
+      "title": "Lot",
+      "type": "object"
+    },
+    "SearchParameters": {
+      "additionalProperties": false,
+      "properties": {
+        "maxIterations": {
+          "exclusiveMinimum": 0,
+          "title": "Maxiterations",
+          "type": "integer"
+        },
+        "tabuTenure": {
+          "exclusiveMinimum": 0,
+          "title": "Tabutenure",
+          "type": "integer"
+        },
+        "maxWithoutImprovement": {
+          "exclusiveMinimum": 0,
+          "title": "Maxwithoutimprovement",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "maxIterations",
+        "tabuTenure",
+        "maxWithoutImprovement"
+      ],
+      "title": "SearchParameters",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "date": {
+      "format": "date",
+      "title": "Date",
+      "type": "string"
+    },
+    "depot": {
+      "maxLength": 100,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+      "title": "Depot",
+      "type": "string"
+    },
+    "hospitals": {
+      "items": {
+        "$ref": "#/$defs/Hospital"
+      },
+      "minItems": 1,
+      "title": "Hospitals",
+      "type": "array"
+    },
+    "lots": {
+      "items": {
+        "$ref": "#/$defs/Lot"
+      },
+      "title": "Lots",
+      "type": "array"
+    },
+    "demands": {
+      "items": {
+        "$ref": "#/$defs/Demand"
+      },
+      "title": "Demands",
+      "type": "array"
+    },
+    "distances": {
+      "items": {
+        "$ref": "#/$defs/Distance"
+      },
+      "title": "Distances",
+      "type": "array"
+    },
+    "forbiddenLinks": {
+      "items": {
+        "$ref": "#/$defs/Link"
+      },
+      "title": "Forbiddenlinks",
+      "type": "array"
+    },
+    "vehicleCapacity": {
+      "exclusiveMinimum": 0,
+      "title": "Vehiclecapacity",
+      "type": "integer"
+    },
+    "costParameters": {
+      "$ref": "#/$defs/CostParameters"
+    },
+    "searchParameters": {
+      "$ref": "#/$defs/SearchParameters"
+    }
+  },
+  "required": [
+    "date",
+    "depot",
+    "hospitals",
+    "lots",
+    "demands",
+    "distances",
+    "vehicleCapacity",
+    "costParameters",
+    "searchParameters"
+  ],
+  "title": "Scenario",
+  "type": "object"
+}

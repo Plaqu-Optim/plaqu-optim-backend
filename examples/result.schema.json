@@ -1,0 +1,319 @@
+{
+  "$defs": {
+    "CostBreakdown": {
+      "additionalProperties": false,
+      "properties": {
+        "transport": {
+          "minimum": 0,
+          "title": "Transport",
+          "type": "number"
+        },
+        "shortage": {
+          "minimum": 0,
+          "title": "Shortage",
+          "type": "number"
+        },
+        "expiration": {
+          "minimum": 0,
+          "title": "Expiration",
+          "type": "number"
+        },
+        "total": {
+          "minimum": 0,
+          "title": "Total",
+          "type": "number"
+        }
+      },
+      "required": [
+        "transport",
+        "shortage",
+        "expiration",
+        "total"
+      ],
+      "title": "CostBreakdown",
+      "type": "object"
+    },
+    "Demand": {
+      "additionalProperties": false,
+      "properties": {
+        "hospitalId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Hospitalid",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "X",
+            "Y"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "quantity": {
+          "minimum": 0,
+          "title": "Quantity",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hospitalId",
+        "category",
+        "quantity"
+      ],
+      "title": "Demand",
+      "type": "object"
+    },
+    "GreedyIndicators": {
+      "additionalProperties": false,
+      "properties": {
+        "totalCost": {
+          "minimum": 0,
+          "title": "Totalcost",
+          "type": "number"
+        }
+      },
+      "required": [
+        "totalCost"
+      ],
+      "title": "GreedyIndicators",
+      "type": "object"
+    },
+    "Operation": {
+      "additionalProperties": false,
+      "properties": {
+        "transferId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Transferid",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "delivery",
+            "pickup"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "lotId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Lotid",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "X",
+            "Y"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "quantity": {
+          "exclusiveMinimum": 0,
+          "title": "Quantity",
+          "type": "integer"
+        },
+        "loadAfter": {
+          "minimum": 0,
+          "title": "Loadafter",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "transferId",
+        "type",
+        "lotId",
+        "category",
+        "quantity",
+        "loadAfter"
+      ],
+      "title": "Operation",
+      "type": "object"
+    },
+    "Transfer": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "lotId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Lotid",
+          "type": "string"
+        },
+        "origin": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Origin",
+          "type": "string"
+        },
+        "destination": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Destination",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "X",
+            "Y"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "quantity": {
+          "exclusiveMinimum": 0,
+          "title": "Quantity",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "lotId",
+        "origin",
+        "destination",
+        "category",
+        "quantity"
+      ],
+      "title": "Transfer",
+      "type": "object"
+    },
+    "Visit": {
+      "additionalProperties": false,
+      "properties": {
+        "visitId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Visitid",
+          "type": "string"
+        },
+        "hospitalId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Hospitalid",
+          "type": "string"
+        },
+        "loadOnArrival": {
+          "minimum": 0,
+          "title": "Loadonarrival",
+          "type": "integer"
+        },
+        "loadAfterDelivery": {
+          "minimum": 0,
+          "title": "Loadafterdelivery",
+          "type": "integer"
+        },
+        "loadAfterCollection": {
+          "minimum": 0,
+          "title": "Loadaftercollection",
+          "type": "integer"
+        },
+        "operations": {
+          "items": {
+            "$ref": "#/$defs/Operation"
+          },
+          "minItems": 1,
+          "title": "Operations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "visitId",
+        "hospitalId",
+        "loadOnArrival",
+        "loadAfterDelivery",
+        "loadAfterCollection",
+        "operations"
+      ],
+      "title": "Visit",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "mode": {
+      "maxLength": 100,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+      "title": "Mode",
+      "type": "string"
+    },
+    "route": {
+      "items": {
+        "$ref": "#/$defs/Visit"
+      },
+      "title": "Route",
+      "type": "array"
+    },
+    "transfers": {
+      "items": {
+        "$ref": "#/$defs/Transfer"
+      },
+      "title": "Transfers",
+      "type": "array"
+    },
+    "remainingShortages": {
+      "items": {
+        "$ref": "#/$defs/Demand"
+      },
+      "title": "Remainingshortages",
+      "type": "array"
+    },
+    "expiredUnits": {
+      "minimum": 0,
+      "title": "Expiredunits",
+      "type": "integer"
+    },
+    "distanceKm": {
+      "minimum": 0,
+      "title": "Distancekm",
+      "type": "number"
+    },
+    "costBreakdown": {
+      "$ref": "#/$defs/CostBreakdown"
+    },
+    "runtimeMs": {
+      "minimum": 0,
+      "title": "Runtimems",
+      "type": "number"
+    },
+    "initialGreedy": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GreedyIndicators"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "mode",
+    "route",
+    "transfers",
+    "remainingShortages",
+    "expiredUnits",
+    "distanceKm",
+    "costBreakdown",
+    "runtimeMs"
+  ],
+  "title": "OptimizationResult",
+  "type": "object"
+}
