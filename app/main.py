@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 from fastapi import FastAPI
 from app.routes.health import router as health_router
+from app.routes.optimize import router as optimize_router
 from app.routes.runs import router as runs_router
 from app.services.run_engine import Runner, run_engine
 from app.storage.runs import RunStore
@@ -20,6 +21,7 @@ def create_app(database_path: str | Path | None = None, runner: Runner | None = 
     application.state.run_store = store
     application.state.run_engine = runner if runner is not None else run_engine
     application.include_router(health_router)
+    application.include_router(optimize_router)
     application.include_router(runs_router)
     return application
 
