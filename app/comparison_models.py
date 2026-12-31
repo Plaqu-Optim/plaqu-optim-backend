@@ -74,7 +74,15 @@ class MissingTransfer(ComparisonModel):
     quantity: Annotated[int, Field(gt=0)]
 
 
+class SearchStats(ComparisonModel):
+    greedyAttempts: Quantity
+    iterations: Quantity
+    improvements: Quantity
+    stopReason: Literal["max_iterations", "max_without_improvement", "no_admissible_neighbor"]
+
+
 class Plan(ComparisonModel):
+    search: SearchStats | None = None
     missingTransfers: list[MissingTransfer] | None = None
     route: list[DetailedVisit | Visit]
     indicators: Indicators
@@ -112,7 +120,7 @@ class Differences(ComparisonModel):
 
 
 class ComparisonResponse(ComparisonModel):
-    method: Literal["greedy"] | None = None
+    method: Literal["greedy", "tabu"] | None = None
     convention: Literal["separated-minus-combined"] = "separated-minus-combined"
     combined: Plan
     separated: Plan
