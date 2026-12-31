@@ -19,8 +19,14 @@ def compare_plans(combined: Plan, separated: Plan) -> ComparisonResponse:
     )
 
 
-def compare_scenario(body: ComparisonScenario, runner: Runner) -> ComparisonResponse:
-    scenario = body.model_dump()
+def compare_scenario(body: ComparisonScenario, runner: Runner | None) -> ComparisonResponse:
+    if runner is None:
+        from app.services.greedy_comparison import greedy_plans
+
+        combined, separated = greedy_plans(body)
+        return compare_plans(combined, separated).model_copy(update={"method": "greedy"})
+
+    scenario = body.model_dump(mode="json", exclude_unset=True)
     parameters = scenario.pop("searchParameters")
     seed = parameters.pop("seed", None)
 

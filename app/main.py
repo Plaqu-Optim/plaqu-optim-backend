@@ -20,6 +20,7 @@ def create_app(database_path: str | Path | None = None, runner: Runner | None = 
     application = FastAPI(title="Plaqu'Optim API", version="0.1.0", lifespan=lifespan)
     application.state.run_store = store
     application.state.run_engine = runner if runner is not None else run_engine
+    application.state.comparison_runner = runner
     application.include_router(health_router)
     application.include_router(compare_router)
     application.include_router(runs_router)

@@ -10,12 +10,10 @@ from app.services.run_engine import EngineExecution, EngineUnavailable
 
 @pytest.fixture
 def scenario():
-    return {
-        "date": "2026-12-01", "depot": "O", "vehicleCapacity": 4,
-        "hospitals": [{"id": h} for h in "ABC"], "lots": [], "demands": [],
-        "distances": [], "costParameters": {"perKm": 1},
-        "searchParameters": {"maxIterations": 100, "seed": 7, "options": {"limit": 5}},
-    }
+    path = Path(__file__).parents[1] / "examples" / "scenario_abc.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["searchParameters"]["seed"] = 7
+    return data
 
 
 def test_compare_isolates_modes_and_returns_partial_coverage(tmp_path, scenario):
@@ -27,10 +25,10 @@ def test_compare_isolates_modes_and_returns_partial_coverage(tmp_path, scenario)
         mode = options.pop("visitMode")
         modes.append(mode)
         assert seed == 7
-        assert options == {"maxIterations": 100, "options": {"limit": 5}}
+        assert options == {"maxIterations": 100, "tabuTenure": 5, "maxWithoutImprovement": 20}
         assert data == {k: v for k, v in scenario.items() if k != "searchParameters"}
         data["hospitals"].clear()
-        options["options"]["limit"] = 0
+        options["maxIterations"] = 0
         return EngineExecution(expected[mode], "test")
 
     with TestClient(create_app(tmp_path / "runs.db", run)) as client:
@@ -70,7 +68,8 @@ def test_rejects_incomplete_second_result(tmp_path, scenario):
 
 
 @pytest.mark.parametrize("invalid", [
-    {"vehicleCapacity": 0}, {"searchParameters": {"seed": True}}, {"hospitals": []},
+    {"vehicleCapacity": 0}, {"searchParameters": {"seed": True, "maxIterations": 1, "tabuTenure": 1, "maxWithoutImprovement": 1}}, {"hospitals": []},
+    {"date": "2026-02-30"}, {"depot": "A"}, {"costParameters": {"perKm": 1}},
 ])
 def test_invalid_input_skips_engine(tmp_path, scenario, invalid):
     with TestClient(create_app(tmp_path / "runs.db", lambda *_: pytest.fail("engine called"))) as client:

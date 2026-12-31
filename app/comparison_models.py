@@ -1,7 +1,9 @@
-"""Contrat provisoire B7/F7, à raccorder au scénario commun B2."""
+"""Comparaison B7/F7 à partir du scénario B2."""
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StringConstraints, model_validator
+
+from app.schemas import Scenario, SearchParameters as BaseSearchParameters
 
 Identifier = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Quantity = Annotated[int, Field(ge=0)]
@@ -12,21 +14,11 @@ class ComparisonModel(BaseModel):
     model_config = ConfigDict(strict=True, allow_inf_nan=False)
 
 
-class SearchParameters(ComparisonModel):
-    model_config = ConfigDict(extra="allow")
-    seed: int | None = None
+class SearchParameters(BaseSearchParameters):
+    seed: StrictInt | None = None
 
 
-class ComparisonScenario(ComparisonModel):
-    model_config = ConfigDict(extra="allow")
-    date: Identifier
-    hospitals: list[dict[str, JsonValue] | Identifier] = Field(min_length=1)
-    lots: list[dict[str, JsonValue]]
-    demands: list[dict[str, JsonValue]]
-    depot: Identifier
-    distances: list[JsonValue] | dict[str, JsonValue]
-    vehicleCapacity: int = Field(gt=0)
-    costParameters: dict[str, JsonValue]
+class ComparisonScenario(Scenario):
     searchParameters: SearchParameters
 
 
@@ -97,6 +89,7 @@ class Differences(ComparisonModel):
 
 
 class ComparisonResponse(ComparisonModel):
+    method: Literal["greedy"] | None = None
     convention: Literal["separated-minus-combined"] = "separated-minus-combined"
     combined: Plan
     separated: Plan

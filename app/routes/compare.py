@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 def compare(body: ComparisonScenario, request: Request) -> ComparisonResponse:
     """Comparer deux modes sur un scénario. Écarts = séparé moins combiné."""
     try:
-        return compare_scenario(body, request.app.state.run_engine)
+        return compare_scenario(body, request.app.state.comparison_runner)
     except (EngineUnavailable, NotImplementedError) as exc:
         raise HTTPException(503, "Le moteur de comparaison est indisponible") from exc
     except Exception as exc:
