@@ -1,0 +1,14 @@
+{
+  "mode": "no-sharing",
+  "route": [],
+  "transfers": [],
+  "remainingShortages": [
+    { "hospitalId": "B", "category": "X", "quantity": 4 },
+    { "hospitalId": "C", "category": "Y", "quantity": 3 }
+  ],
+  "expiredUnits": 5,
+  "distanceKm": 0.0,
+  "costBreakdown": { "transport": 0.0, "shortage": 70.0, "expiration": 10.0, "total": 80.0 },
+  "runtimeMs": 0.0,
+  "initialGreedy": null
+}
