@@ -69,6 +69,19 @@ class Plan(ComparisonModel):
     route: list[Visit]
     indicators: Indicators
 
+    @classmethod
+    def from_engine(cls, result: dict, mode: str) -> "Plan":
+        """Accepter la vue F7 ou projeter un résultat B2 sur ses indicateurs."""
+        if "mode" in result and result["mode"] != mode:
+            raise ValueError("Le mode retourné ne correspond pas au mode demandé")
+        if "indicators" in result:
+            return cls.model_validate(result)
+        # B2 expose les indicateurs à la racine et nomme les passages visitId.
+        return cls(
+            route=[Visit(id=v["visitId"], hospitalId=v["hospitalId"]) for v in result["route"]],
+            indicators=Indicators.model_validate(result),
+        )
+
     @model_validator(mode="after")
     def unique_visit_ids(self):
         if len({visit.id for visit in self.route}) != len(self.route):

@@ -76,3 +76,32 @@ def test_invalid_input_skips_engine(tmp_path, scenario, invalid):
     with TestClient(create_app(tmp_path / "runs.db", lambda *_: pytest.fail("engine called"))) as client:
         response = client.post("/compare", json=scenario | invalid)
     assert response.status_code == 422
+
+
+def test_b2_result_to_f7_preserves_repeated_visits_and_shortages(tmp_path, scenario):
+    path = Path(__file__).parents[1] / "examples" / "compare-response.json"
+    expected = json.loads(path.read_text(encoding="utf-8"))
+
+    def run(data, options, seed):
+        mode = options["visitMode"]
+        plan = expected[mode]
+        return EngineExecution({
+            "mode": mode, **plan["indicators"], "initialGreedy": None,
+            "route": [{"visitId": v["id"], "hospitalId": v["hospitalId"]} for v in plan["route"]],
+        }, "test")
+
+    with TestClient(create_app(tmp_path / "runs.db", run)) as client:
+        response = client.post("/compare", json=scenario)
+    assert response.status_code == 200
+    assert response.json() == expected
+
+
+def test_rejects_wrong_visit_mode(tmp_path, scenario):
+    path = Path(__file__).parents[1] / "examples" / "compare-response.json"
+    plan = json.loads(path.read_text(encoding="utf-8"))["combined"]
+
+    def run(*args):
+        return EngineExecution({"mode": "combined", **plan}, "test")
+
+    with TestClient(create_app(tmp_path / "runs.db", run)) as client:
+        assert client.post("/compare", json=scenario).status_code == 502

@@ -28,6 +28,6 @@ def compare_scenario(body: ComparisonScenario, runner: Runner) -> ComparisonResp
         options = deepcopy(parameters)
         options["visitMode"] = mode
         execution = runner(deepcopy(scenario), options, seed)
-        return Plan.model_validate(execution.result)
+        return Plan.from_engine(execution.result, mode)
 
     return compare_plans(calculate("combined"), calculate("separated"))
