@@ -18,6 +18,11 @@ def test_compare_reacts_to_scenario_without_mock(tmp_path):
         assert response.status_code == 200
         data = response.json()
         assert data["method"] == "greedy"
+        assert data["combined"]["missingTransfers"] == []
+        assert data["separated"]["missingTransfers"] == [
+            {"lotId": "AX", "destination": "B", "quantity": 4},
+            {"lotId": "BY", "destination": "C", "quantity": 3},
+        ]
         assert [v["hospitalId"] for v in data["combined"]["route"]] == ["A", "B", "C"]
         assert data["combined"]["indicators"]["costBreakdown"]["total"] == 22
         stop = data["combined"]["route"][1]
@@ -49,6 +54,7 @@ def test_detour_preserves_both_visits_and_all_demand(tmp_path):
         response = client.post("/compare", json=json.loads(path.read_text()))
     assert response.status_code == 200
     data = response.json()
+    assert data["combined"]["missingTransfers"] == data["separated"]["missingTransfers"] == []
     route = data["separated"]["route"]
     assert [v["hospitalId"] for v in route] == list("ABDBC")
     assert route[1]["id"] != route[3]["id"]

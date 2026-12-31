@@ -1,12 +1,13 @@
 """Adaptation B2 vers O7 pour le calcul glouton des deux modes."""
 from time import perf_counter
 
-from app.comparison_models import ComparisonScenario, Plan
+from app.comparison_models import ComparisonScenario, MissingTransfer, Plan
 from app.services.run_engine import EngineUnavailable
 
 
 def greedy_plans(body: ComparisonScenario) -> tuple[Plan, Plan]:
     try:
+        from plaqu_optim.comparison import compare_modes
         from plaqu_optim.visit_modes import check_visits, VisitMode
         from plaqu_optim.greedy_modes import search_mode
         from plaqu_optim.models import CostParameters, Demand, Distance, Hospital, Lot, Scenario
@@ -29,7 +30,7 @@ def greedy_plans(body: ComparisonScenario) -> tuple[Plan, Plan]:
 
     lots = {lot.id: lot for lot in scenario.lots}
 
-    def calculate(mode: str) -> Plan:
+    def calculate(mode: str):
         start = perf_counter()
         result = search_mode(scenario, mode, budget=body.searchParameters.maxIterations)
         elapsed = (perf_counter() - start) * 1000
@@ -54,7 +55,7 @@ def greedy_plans(body: ComparisonScenario) -> tuple[Plan, Plan]:
                 "loadOnArrival": trace.arrival, "loadAfterDelivery": trace.after_delivery,
                 "loadAfterCollection": trace.departure, "operations": operations,
             })
-        return Plan.model_validate({
+        return result.plan, Plan.model_validate({
             "route": route,
             "indicators": {
                 "distanceKm": cost.distance_km,
@@ -72,4 +73,14 @@ def greedy_plans(body: ComparisonScenario) -> tuple[Plan, Plan]:
             },
         })
 
-    return calculate("combined"), calculate("separated")
+    first, combined = calculate("combined")
+    second, separated = calculate("separated")
+    report = compare_modes(scenario, first, second)
+
+    def missing(amounts: dict[tuple[str, str], int]) -> list[MissingTransfer]:
+        return [MissingTransfer(lotId=lot, destination=site, quantity=quantity)
+                for (lot, site), quantity in sorted(amounts.items())]
+
+    combined.missingTransfers = missing(report.missing_in_combined)
+    separated.missingTransfers = missing(report.missing_in_separated)
+    return combined, separated

@@ -68,7 +68,14 @@ class Indicators(ComparisonModel):
         return sum(item.quantity for item in self.remainingShortages)
 
 
+class MissingTransfer(ComparisonModel):
+    lotId: Identifier
+    destination: Identifier
+    quantity: Annotated[int, Field(gt=0)]
+
+
 class Plan(ComparisonModel):
+    missingTransfers: list[MissingTransfer] | None = None
     route: list[DetailedVisit | Visit]
     indicators: Indicators
 
