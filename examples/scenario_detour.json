@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-01",
+  "depot": "O",
+  "hospitals": [
+    {
+      "id": "A"
+    },
+    {
+      "id": "B"
+    },
+    {
+      "id": "C"
+    },
+    {
+      "id": "D"
+    }
+  ],
+  "lots": [
+    {
+      "id": "AX",
+      "hospitalId": "A",
+      "category": "X",
+      "quantity": 5,
+      "expiresOn": "2026-12-01"
+    },
+    {
+      "id": "BY",
+      "hospitalId": "B",
+      "category": "Y",
+      "quantity": 3,
+      "expiresOn": "2026-12-02"
+    },
+    {
+      "id": "DX",
+      "hospitalId": "D",
+      "category": "X",
+      "quantity": 1,
+      "expiresOn": "2026-12-01"
+    }
+  ],
+  "demands": [
+    {
+      "hospitalId": "B",
+      "category": "X",
+      "quantity": 4
+    },
+    {
+      "hospitalId": "C",
+      "category": "Y",
+      "quantity": 3
+    },
+    {
+      "hospitalId": "C",
+      "category": "X",
+      "quantity": 1
+    }
+  ],
+  "distances": [
+    {
+      "origin": "O",
+      "destination": "A",
+      "km": 8
+    },
+    {
+      "origin": "A",
+      "destination": "B",
+      "km": 3
+    },
+    {
+      "origin": "B",
+      "destination": "C",
+      "km": 4
+    },
+    {
+      "origin": "C",
+      "destination": "O",
+      "km": 5
+    },
+    {
+      "origin": "B",
+      "destination": "D",
+      "km": 2
+    },
+    {
+      "origin": "D",
+      "destination": "C",
+      "km": 3
+    },
+    {
+      "origin": "D",
+      "destination": "B",
+      "km": 2
+    }
+  ],
+  "vehicleCapacity": 4,
+  "costParameters": {
+    "perKm": 1,
+    "perShortage": 10,
+    "perExpired": 2
+  },
+  "searchParameters": {
+    "maxIterations": 1000,
+    "tabuTenure": 5,
+    "maxWithoutImprovement": 20
+  }
+}
