@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.main import create_app
 
-pytest.importorskip("plaqu_optim.greedy_modes")
+pytest.importorskip("plaqu_optim.tabu_modes")
 
 
 def test_compare_reacts_to_scenario_without_mock(tmp_path):
@@ -17,7 +17,9 @@ def test_compare_reacts_to_scenario_without_mock(tmp_path):
         response = client.post("/compare", json=scenario)
         assert response.status_code == 200
         data = response.json()
-        assert data["method"] == "greedy"
+        assert data["method"] == "tabu"
+        assert data["separated"]["search"]["stopReason"] == "no_admissible_neighbor"
+        assert data["separated"]["search"]["iterations"] == 0
         assert data["combined"]["missingTransfers"] == []
         assert data["separated"]["missingTransfers"] == [
             {"lotId": "AX", "destination": "B", "quantity": 4},
@@ -42,7 +44,14 @@ def test_compare_reacts_to_scenario_without_mock(tmp_path):
 
         scenario["distances"][0]["km"] = 8
         scenario["distances"].append({"origin": "B", "destination": "O", "km": 3})
+        scenario["searchParameters"]["maxIterations"] = 1
         partial = client.post("/compare", json=scenario).json()
+        combined = partial["combined"]
+        assert combined["indicators"]["initialGreedy"]["totalCost"] == 46
+        assert combined["indicators"]["costBreakdown"]["total"] == 22
+        assert combined["search"] == {
+            "greedyAttempts": 1, "iterations": 1, "improvements": 1, "stopReason": "max_iterations",
+        }
         assert partial["separated"]["indicators"]["remainingShortages"] == [
             {"hospitalId": "C", "category": "Y", "quantity": 3}
         ]
