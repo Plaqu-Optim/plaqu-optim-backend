@@ -1,0 +1,46 @@
+{
+  "mode": "reference",
+  "route": [
+    {
+      "visitId": "V1",
+      "hospitalId": "A",
+      "loadOnArrival": 0,
+      "loadAfterDelivery": 0,
+      "loadAfterCollection": 4,
+      "operations": [
+        { "transferId": "T1", "type": "pickup", "lotId": "AX", "category": "X", "quantity": 4, "loadAfter": 4 }
+      ]
+    },
+    {
+      "visitId": "V2",
+      "hospitalId": "B",
+      "loadOnArrival": 4,
+      "loadAfterDelivery": 0,
+      "loadAfterCollection": 3,
+      "operations": [
+        { "transferId": "T1", "type": "delivery", "lotId": "AX", "category": "X", "quantity": 4, "loadAfter": 0 },
+        { "transferId": "T2", "type": "pickup", "lotId": "BY", "category": "Y", "quantity": 3, "loadAfter": 3 }
+      ]
+    },
+    {
+      "visitId": "V3",
+      "hospitalId": "C",
+      "loadOnArrival": 3,
+      "loadAfterDelivery": 0,
+      "loadAfterCollection": 0,
+      "operations": [
+        { "transferId": "T2", "type": "delivery", "lotId": "BY", "category": "Y", "quantity": 3, "loadAfter": 0 }
+      ]
+    }
+  ],
+  "transfers": [
+    { "id": "T1", "lotId": "AX", "origin": "A", "destination": "B", "category": "X", "quantity": 4 },
+    { "id": "T2", "lotId": "BY", "origin": "B", "destination": "C", "category": "Y", "quantity": 3 }
+  ],
+  "remainingShortages": [],
+  "expiredUnits": 1,
+  "distanceKm": 20.0,
+  "costBreakdown": { "transport": 20.0, "shortage": 0.0, "expiration": 2.0, "total": 22.0 },
+  "runtimeMs": 0.0,
+  "initialGreedy": null
+}
