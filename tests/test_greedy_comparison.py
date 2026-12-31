@@ -20,6 +20,11 @@ def test_compare_reacts_to_scenario_without_mock(tmp_path):
         assert data["method"] == "greedy"
         assert [v["hospitalId"] for v in data["combined"]["route"]] == ["A", "B", "C"]
         assert data["combined"]["indicators"]["costBreakdown"]["total"] == 22
+        stop = data["combined"]["route"][1]
+        assert (stop["loadOnArrival"], stop["loadAfterDelivery"], stop["loadAfterCollection"]) == (4, 0, 3)
+        assert [(op["type"], op["quantity"], op["loadAfter"]) for op in stop["operations"]] == [
+            ("delivery", 4, 0), ("pickup", 3, 3),
+        ]
         assert data["separated"]["route"] == []
         assert data["differences"] == {
             "distanceKm": -20, "visits": -3, "totalCost": 58, "shortageUnits": 7,
@@ -47,6 +52,9 @@ def test_detour_preserves_both_visits_and_all_demand(tmp_path):
     route = data["separated"]["route"]
     assert [v["hospitalId"] for v in route] == list("ABDBC")
     assert route[1]["id"] != route[3]["id"]
+    assert [op["type"] for op in route[1]["operations"]] == ["delivery"]
+    assert [op["type"] for op in route[3]["operations"]] == ["pickup"]
+    assert (route[3]["loadOnArrival"], route[3]["loadAfterCollection"]) == (1, 4)
     assert data["combined"]["indicators"]["costBreakdown"]["total"] == 23
     assert data["separated"]["indicators"]["costBreakdown"]["total"] == 26
     assert data["differences"] == {"distanceKm": 3, "visits": 1, "totalCost": 3, "shortageUnits": 0}

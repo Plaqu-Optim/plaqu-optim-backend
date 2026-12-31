@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StringConstraints, model_validator
 
+from app.schemas import Identifier as VisitId, Visit as BaseVisit
 from app.schemas import Scenario, SearchParameters as BaseSearchParameters
 
 Identifier = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
@@ -22,7 +23,17 @@ class ComparisonScenario(Scenario):
     searchParameters: SearchParameters
 
 
+class DetailedVisit(BaseVisit):
+    visitId: VisitId = Field(alias="id")
+
+    @property
+    def id(self) -> str:
+        return self.visitId
+
+
 class Visit(ComparisonModel):
+    model_config = ConfigDict(extra="forbid")
+
     id: Identifier
     hospitalId: Identifier
 
@@ -58,7 +69,7 @@ class Indicators(ComparisonModel):
 
 
 class Plan(ComparisonModel):
-    route: list[Visit]
+    route: list[DetailedVisit | Visit]
     indicators: Indicators
 
     @classmethod
@@ -69,8 +80,13 @@ class Plan(ComparisonModel):
         if "indicators" in result:
             return cls.model_validate(result)
         # B2 expose les indicateurs à la racine et nomme les passages visitId.
+        route = []
+        for stop in result["route"]:
+            visit = dict(stop)
+            visit["id"] = visit.pop("visitId")
+            route.append(visit)
         return cls(
-            route=[Visit(id=v["visitId"], hospitalId=v["hospitalId"]) for v in result["route"]],
+            route=route,
             indicators=Indicators.model_validate(result),
         )
 

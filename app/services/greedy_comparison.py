@@ -7,6 +7,7 @@ from app.services.run_engine import EngineUnavailable
 
 def greedy_plans(body: ComparisonScenario) -> tuple[Plan, Plan]:
     try:
+        from plaqu_optim.visit_modes import check_visits, VisitMode
         from plaqu_optim.greedy_modes import search_mode
         from plaqu_optim.models import CostParameters, Demand, Distance, Hospital, Lot, Scenario
     except ImportError as exc:
@@ -26,13 +27,35 @@ def greedy_plans(body: ComparisonScenario) -> tuple[Plan, Plan]:
         costs=CostParameters(costs.perKm, costs.perShortage, costs.perExpired),
     )
 
+    lots = {lot.id: lot for lot in scenario.lots}
+
     def calculate(mode: str) -> Plan:
         start = perf_counter()
         result = search_mode(scenario, mode, budget=body.searchParameters.maxIterations)
         elapsed = (perf_counter() - start) * 1000
         cost = result.cost
+        loads = check_visits(scenario, result.plan, VisitMode(mode))
+        transfers = {t.id: t for t in result.plan.transfers}
+        route = []
+        for visit, trace in zip(result.plan.visits, loads, strict=True):
+            operations = []
+            load = trace.arrival
+            for kind, ids in (("delivery", visit.deliveries), ("pickup", visit.pickups)):
+                for key in ids:
+                    transfer = transfers[key]
+                    lot = lots[transfer.lot_id]
+                    load += transfer.quantity if kind == "pickup" else -transfer.quantity
+                    operations.append({
+                        "type": kind, "transferId": key, "lotId": lot.id,
+                        "category": lot.category, "quantity": transfer.quantity, "loadAfter": load,
+                    })
+            route.append({
+                "id": visit.id, "hospitalId": visit.hospital_id,
+                "loadOnArrival": trace.arrival, "loadAfterDelivery": trace.after_delivery,
+                "loadAfterCollection": trace.departure, "operations": operations,
+            })
         return Plan.model_validate({
-            "route": [{"id": v.id, "hospitalId": v.hospital_id} for v in result.plan.visits],
+            "route": route,
             "indicators": {
                 "distanceKm": cost.distance_km,
                 "runtimeMs": elapsed,
