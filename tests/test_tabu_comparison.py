@@ -73,3 +73,21 @@ def test_detour_preserves_both_visits_and_all_demand(tmp_path):
     assert data["combined"]["indicators"]["costBreakdown"]["total"] == 23
     assert data["separated"]["indicators"]["costBreakdown"]["total"] == 26
     assert data["differences"] == {"distanceKm": 3, "visits": 1, "totalCost": 3, "shortageUnits": 0}
+
+
+@pytest.mark.parametrize("name,total", [("scenario_abc", 22), ("scenario_detour", 23)])
+def test_optimize_matches_combined_route_and_cost(tmp_path, name, total):
+    path = Path(__file__).parents[1] / "examples" / f"{name}.json"
+    scenario = json.loads(path.read_text(encoding="utf-8"))
+    with TestClient(create_app(tmp_path / "runs.db")) as client:
+        single = client.post("/optimize", json=scenario)
+        comparison = client.post("/compare", json=scenario)
+    assert single.status_code == comparison.status_code == 200
+    plan = single.json()
+    combined = comparison.json()["combined"]
+    assert plan["costBreakdown"]["total"] == total
+    for key in ("initialGreedy", "costBreakdown", "remainingShortages", "expiredUnits", "distanceKm"):
+        assert plan[key] == combined["indicators"][key]
+    for visit in plan["route"]:
+        visit["id"] = visit.pop("visitId")
+    assert plan["route"] == combined["route"]

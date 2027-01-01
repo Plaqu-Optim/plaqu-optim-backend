@@ -3,7 +3,8 @@ from datetime import date
 from time import perf_counter
 
 from plaqu_optim.cost import evaluate_plan
-from plaqu_optim.greedy import greedy_plan
+from plaqu_optim.greedy_modes import search_mode
+from plaqu_optim.visit_modes import VisitMode
 from plaqu_optim.models import (
     CostParameters, Demand, Distance, Hospital, Lot, Scenario, Transfer,
 )
@@ -32,7 +33,8 @@ def optimize_scenario(scenario_data: dict, parameters: dict) -> dict:
         raise ValueError("Scénario B2 incompatible avec le moteur optimizer") from exc
 
     started = perf_counter()
-    greedy = greedy_plan(scenario)
+    # Même amorce O7 que /compare, y compris quand deux envois sont nécessaires.
+    greedy = search_mode(scenario, VisitMode.COMBINED, budget=parameters["maxIterations"])
     result = optimize_tabu(
         scenario,
         initial_plan=greedy.plan,
@@ -92,5 +94,5 @@ def optimize_scenario(scenario_data: dict, parameters: dict) -> dict:
         "costBreakdown": {"transport": breakdown.transport, "shortage": breakdown.shortage,
                           "expiration": breakdown.expiration, "total": breakdown.total},
         "runtimeMs": (perf_counter() - started) * 1000,
-        "initialGreedy": {"totalCost": greedy.breakdown.total},
+        "initialGreedy": {"totalCost": result.initial_cost},
     }
