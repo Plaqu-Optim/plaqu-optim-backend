@@ -34,3 +34,30 @@ def cors_origins() -> list[str]:
         if origin not in origins:
             origins.append(origin)
     return origins
+
+
+def users_db_path() -> str:
+    """Chemin SQLite dédié aux utilisateurs (indépendant de runs.sqlite3)."""
+    return os.getenv("PLAQU_OPTIM_USERS_DB", "data/users.sqlite3")
+
+
+def jwt_secret() -> str:
+    """Lire le secret de signature JWT depuis l'environnement (aucun secret codé en dur)."""
+    secret = os.getenv("PLAQU_OPTIM_JWT_SECRET", "").strip()
+    if len(secret.encode("utf-8")) < 32:
+        raise RuntimeError(
+            "PLAQU_OPTIM_JWT_SECRET doit être configuré (au moins 32 octets)."
+        )
+    return secret
+
+
+def token_expire_minutes() -> int:
+    """Durée de validité des jetons d'accès en minutes."""
+    raw = os.getenv("PLAQU_OPTIM_TOKEN_EXPIRE_MINUTES", "60")
+    try:
+        minutes = int(raw)
+    except ValueError as exc:
+        raise ValueError("PLAQU_OPTIM_TOKEN_EXPIRE_MINUTES doit être un entier positif") from exc
+    if minutes <= 0:
+        raise ValueError("PLAQU_OPTIM_TOKEN_EXPIRE_MINUTES doit être strictement positif")
+    return minutes

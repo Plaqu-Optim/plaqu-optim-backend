@@ -51,3 +51,13 @@ class RunStore:
                 (run_id, user_id),
             ).fetchone()
         return RecordedRun.model_validate_json(row[0]) if row else None
+
+    def list_by_user(self, user_id: str) -> list[RecordedRun]:
+        if not isinstance(user_id, str) or not user_id.strip():
+            return []
+        with closing(sqlite3.connect(self.path)) as db:
+            rows = db.execute(
+                "SELECT payload FROM runs WHERE user_id = ? ORDER BY rowid DESC",
+                (user_id,),
+            ).fetchall()
+        return [RecordedRun.model_validate_json(row[0]) for row in rows]

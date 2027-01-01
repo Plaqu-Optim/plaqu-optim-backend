@@ -64,6 +64,15 @@ def execute_and_record(
     return run
 
 
+@router.get("", response_model=list[RecordedRun])
+def list_runs(request: Request, current_user: UserRecord = Depends(get_current_user)):
+    try:
+        return request.app.state.run_store.list_by_user(current_user.id)
+    except (sqlite3.Error, ValidationError) as exc:
+        logger.exception("Impossible de lister les exécutions")
+        raise HTTPException(503, "Historique indisponible") from exc
+
+
 @router.post("", response_model=RecordedRun, status_code=status.HTTP_201_CREATED)
 def create_run(body: RunRequest, request: Request, current_user: UserRecord = Depends(get_current_user)):
     return execute_and_record(request, body, current_user.id)
