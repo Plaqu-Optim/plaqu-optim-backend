@@ -7,6 +7,7 @@ import sqlite3
 from uuid import UUID, uuid4
 from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import ValidationError
+from app.errors import InvalidScenario
 from app.run_models import RecordedRun, RunRequest
 from app.services.run_engine import EngineUnavailable
 
@@ -33,6 +34,8 @@ def execute_and_record(request: Request, body: RunRequest, replay_of: str | None
     try:
         # Une mutation du moteur ne doit pas modifier le scénario sauvegardé.
         execution = request.app.state.run_engine(deepcopy(body.scenario), deepcopy(body.parameters), body.seed)
+    except InvalidScenario:
+        raise
     except (EngineUnavailable, NotImplementedError) as exc:
         raise HTTPException(503, "Le moteur de calcul n'est pas encore disponible") from exc
     except Exception as exc:

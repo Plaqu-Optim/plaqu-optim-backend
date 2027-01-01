@@ -3,6 +3,7 @@ import logging
 
 from fastapi import APIRouter, HTTPException, Request
 
+from app.errors import InvalidScenario
 from app.comparison_models import ComparisonResponse, ComparisonScenario
 from app.services.comparison import compare_scenario
 from app.services.run_engine import EngineUnavailable
@@ -16,6 +17,8 @@ def compare(body: ComparisonScenario, request: Request) -> ComparisonResponse:
     """Comparer deux modes sur un scénario. Écarts = séparé moins combiné."""
     try:
         return compare_scenario(body, request.app.state.comparison_runner)
+    except InvalidScenario:
+        raise
     except (EngineUnavailable, NotImplementedError) as exc:
         raise HTTPException(503, "Le moteur de comparaison est indisponible") from exc
     except Exception as exc:
