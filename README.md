@@ -59,7 +59,7 @@ Depuis la racine de `plaqu-optim-backend` (dossier contenant `pyproject.toml` et
 
 ### Vérifier l'installation du moteur (point d'attention important)
 
-`app/services/optimizer_service.py` (B4) importe directement les modules `plaqu_optim.models`, `cost`, `validator`, `greedy` et `tabu`. En revanche, le stub public `plaqu_optim.api.optimize(scenario, parameters)` lève encore explicitement :
+`app/services/optimizer_service.py` (B4) importe directement les modules `plaqu_optim.models`, `cost`, `validator`, `greedy_modes`, `visit_modes` et `tabu`. En revanche, le stub public `plaqu_optim.api.optimize(scenario, parameters)` lève encore explicitement :
 
 ```text
 NotImplementedError: Le moteur d'optimisation n'est pas encore implémenté.
@@ -69,12 +69,12 @@ Pour vérifier que le moteur utilisé par le backend est bien importable dans le
 
 ```powershell
 # Windows PowerShell
-.venv\Scripts\python.exe -c "from plaqu_optim.greedy import greedy_plan; from plaqu_optim.tabu import optimize_tabu; print('Optimizer modules OK')"
+.venv\Scripts\python.exe -c "from plaqu_optim.greedy_modes import search_mode; from plaqu_optim.tabu import optimize_tabu; print('Optimizer modules OK')"
 ```
 
 ```bash
 # Linux / macOS
-.venv/bin/python -c "from plaqu_optim.greedy import greedy_plan; from plaqu_optim.tabu import optimize_tabu; print('Optimizer modules OK')"
+.venv/bin/python -c "from plaqu_optim.greedy_modes import search_mode; from plaqu_optim.tabu import optimize_tabu; print('Optimizer modules OK')"
 ```
 
 ### Variables d'environnement et configuration
@@ -117,7 +117,7 @@ Arrêter le serveur avec `Ctrl+C`. Si le port `8000` est occupé, utilisez par e
 | Méthode | Route | Rôle |
 | --- | --- | --- |
 | `GET` | `/health` | Vérification de disponibilité |
-| `POST` | `/optimize` | Optimisation B2/B3/B4 (`greedy` O3 → `tabu` O5/O4) |
+| `POST` | `/optimize` | Optimisation B2/B3/B4 (`search_mode` O7/O3 → `tabu` O5/O4) |
 | `POST` | `/compare` | Comparaison `combined` vs `separated` (B7/O7) |
 | `POST` | `/runs` | Exécution et enregistrement SQLite (B8) |
 | `GET` | `/runs/{run_id}` | Lecture d'une exécution enregistrée (B8) |
@@ -212,8 +212,8 @@ Le scénario officiel de référence est [examples/scenario_abc.json](examples/s
   .venv/bin/python -m pytest -v
   ```
 
-- **Résultat historique B6 (avant B5) (Python `3.12.13`, `pytest 9.2.0`, optimizer editable installé) :**
-  `57 passed, 1 warning in 2.85s`
+- **Résultat vérifié sur `main` (Python `3.12.13`, `pytest 9.2.0`, optimizer editable installé) :**
+  `79 passed, 1 warning in 8.63s`
   *(Avertissement non bloquant : `StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.`)*
 
 ### Cas d'erreur et de couverture partielle (contrat B5)
@@ -252,7 +252,7 @@ Le scénario officiel de référence est [examples/scenario_abc.json](examples/s
 | `python` ouvre le Microsoft Store (Windows) | Alias Windows actif / Python absent | Utiliser `uv python install 3.12` + `uv venv --python 3.12 --seed .venv`, ou installer Python 3.11+ officiel. |
 | `ModuleNotFoundError: No module named 'fastapi'` | Mauvais interpréteur | Exécuter avec `.venv\Scripts\python.exe` (Windows) ou `.venv/bin/python` (Linux/macOS) et relancer `pip install -e ".[dev]"`. |
 | `503` sur `POST /optimize` ou `POST /compare` | `plaqu-optim-optimizer` non installé dans le `.venv` backend | Lancer `.venv\Scripts\python.exe -m pip install -e ../plaqu-optim-optimizer`. |
-| `NotImplementedError` en appelant `plaqu_optim.optimize(...)` | `plaqu_optim.api.optimize` est encore un stub | Le backend utilise `greedy_plan` et `optimize_tabu` directement (B4). Tester ces imports à la place. |
+| `NotImplementedError` en appelant `plaqu_optim.optimize(...)` | `plaqu_optim.api.optimize` est encore un stub | Le backend utilise `search_mode` et `optimize_tabu` directement (B4). Tester ces imports à la place. |
 | `422 Unprocessable Entity` | JSON mal formé ou non conforme au schéma `Scenario` (B2) | Consulter `/docs` ou `examples/scenario.schema.json`. |
 | Erreur CORS navigateur | Origine absente de la liste CORS, ou API non joignable | Vérifier `PLAQU_OPTIM_CORS_ORIGINS`, `VITE_API_URL` et redémarrer le backend. Le proxy Vite fonctionne aussi en développement. |
 | Port `8000` déjà utilisé | Autre processus en écoute | Arrêter le processus ou démarrer avec `--port 8001`. |
