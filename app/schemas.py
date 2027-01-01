@@ -9,7 +9,7 @@ Identifier = Annotated[str, Field(min_length=1, max_length=100, pattern=r"^[A-Za
 Quantity = Annotated[int, Field(strict=True, ge=0)]
 PositiveQuantity = Annotated[int, Field(strict=True, gt=0)]
 Metric = Annotated[float, Field(strict=True, ge=0, allow_inf_nan=False)]
-Category = Literal["X", "Y"]
+Category = Literal["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+", "X", "Y"]
 
 
 class Schema(BaseModel):

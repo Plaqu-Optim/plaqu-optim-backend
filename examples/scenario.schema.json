@@ -38,10 +38,7 @@
           "type": "string"
         },
         "category": {
-          "enum": [
-            "X",
-            "Y"
-          ],
+          "enum": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+", "X", "Y"],
           "title": "Category",
           "type": "string"
         },
@@ -169,10 +166,7 @@
           "type": "string"
         },
         "category": {
-          "enum": [
-            "X",
-            "Y"
-          ],
+          "enum": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+", "X", "Y"],
           "title": "Category",
           "type": "string"
         },
