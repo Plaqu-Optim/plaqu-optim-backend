@@ -53,7 +53,7 @@ def test_compare_reacts_to_scenario_without_mock(tmp_path):
             "greedyAttempts": 1, "iterations": 1, "improvements": 1, "stopReason": "max_iterations",
         }
         assert partial["separated"]["indicators"]["remainingShortages"] == [
-            {"hospitalId": "C", "category": "Y", "quantity": 3}
+            {"hospitalId": "C", "category": "A+", "quantity": 3}
         ]
 
 
