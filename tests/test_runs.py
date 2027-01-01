@@ -136,5 +136,5 @@ def test_duplicate_insert_never_overwrites(tmp_path):
         original = client.post("/runs", json=PAYLOAD).json()
         replacement = RecordedRun.model_validate({**original, "result": {"cost": 999}})
         with pytest.raises(sqlite3.IntegrityError):
-            app.state.run_store.add(replacement)
+            app.state.run_store.add(replacement, "test-user-id")
         assert client.get(f"/runs/{original['id']}").json() == original

@@ -1,14 +1,15 @@
 """B3 — calcul d'optimisation d'un scénario validé par B2."""
 import logging
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import ValidationError
 
+from app.dependencies.auth import get_current_user
 from app.errors import InvalidScenario
 from app.schemas import OptimizationResult, Scenario
 from app.services.run_engine import EngineUnavailable
 
-router = APIRouter(tags=["optimisation"])
+router = APIRouter(tags=["optimisation"], dependencies=[Depends(get_current_user)])
 logger = logging.getLogger(__name__)
 
 

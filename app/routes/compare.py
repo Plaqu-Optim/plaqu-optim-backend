@@ -1,14 +1,15 @@
 """B7 — Comparaison des visites combinées et séparées."""
 import logging
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
+from app.dependencies.auth import get_current_user
 from app.errors import InvalidScenario
 from app.comparison_models import ComparisonResponse, ComparisonScenario
 from app.services.comparison import compare_scenario
 from app.services.run_engine import EngineUnavailable
 
-router = APIRouter(tags=["comparaison"])
+router = APIRouter(tags=["comparaison"], dependencies=[Depends(get_current_user)])
 logger = logging.getLogger(__name__)
 
 
