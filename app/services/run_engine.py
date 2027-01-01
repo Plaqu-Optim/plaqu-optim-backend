@@ -4,6 +4,9 @@ from importlib.metadata import PackageNotFoundError, version
 import os
 from typing import Any, Callable
 from fastapi.encoders import jsonable_encoder
+from pydantic import ValidationError
+from app.errors import InvalidScenario
+from app.schemas import Scenario
 
 
 class EngineUnavailable(Exception):
@@ -27,6 +30,15 @@ def run_engine(scenario: dict, parameters: dict, seed: int | None) -> EngineExec
         installed_version = version("plaqu-optim-optimizer")
     except (ImportError, PackageNotFoundError) as exc:
         raise EngineUnavailable("Moteur non installé") from exc
+    # B8 passe le scénario et les paramètres séparément. Valider le contrat B2
+    # avec le vrai moteur avant le calcul, sans imposer B2 aux runners injectés.
+    try:
+        Scenario.model_validate({
+            **scenario,
+            "searchParameters": {key: value for key, value in parameters.items() if key != "seed"},
+        })
+    except ValidationError as exc:
+        raise InvalidScenario(exc.errors()) from exc
     effective_parameters = dict(parameters)
     if seed is not None:
         effective_parameters["seed"] = seed
