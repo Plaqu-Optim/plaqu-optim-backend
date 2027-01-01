@@ -4,6 +4,7 @@ import logging
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import ValidationError
 
+from app.errors import InvalidScenario
 from app.schemas import OptimizationResult, Scenario
 from app.services.run_engine import EngineUnavailable
 
@@ -18,6 +19,8 @@ def optimize(body: Scenario, request: Request) -> OptimizationResult:
     parameters = body.searchParameters.model_dump()
     try:
         execution = request.app.state.run_engine(scenario, parameters, None)
+    except InvalidScenario:
+        raise
     except (EngineUnavailable, NotImplementedError) as exc:
         raise HTTPException(503, "Le moteur de calcul n'est pas encore disponible") from exc
     except Exception as exc:
