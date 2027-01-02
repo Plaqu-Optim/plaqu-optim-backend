@@ -186,6 +186,25 @@ class GreedyIndicators(Schema):
     totalCost: Metric
 
 
+class ShortageDetail(Schema):
+    """Couverture par demande après réservation locale et transferts du plan."""
+    hospitalId: Identifier
+    category: Category
+    initialShortage: Quantity
+    delivered: Quantity
+    remaining: Quantity
+    status: Literal["covered", "partial", "uncovered"]
+
+    @model_validator(mode="after")
+    def validate_coverage(self):
+        if self.initialShortage != self.delivered + self.remaining:
+            raise ValueError("Déficit initial incohérent avec livré et restant")
+        expected = "covered" if self.remaining == 0 else "partial" if self.delivered else "uncovered"
+        if self.status != expected:
+            raise ValueError("Statut de couverture incohérent")
+        return self
+
+
 class OptimizationResult(Schema):
     mode: Identifier
     route: list[Visit]
@@ -196,12 +215,20 @@ class OptimizationResult(Schema):
     costBreakdown: CostBreakdown
     runtimeMs: Metric
     initialGreedy: GreedyIndicators | None = None
+    # Absent dans les résultats historiques V1.
+    shortageDetails: list[ShortageDetail] | None = None
 
     @model_validator(mode="after")
     def validate_result(self):
         unique([v.visitId for v in self.route], "route.visitId")
         unique([t.id for t in self.transfers], "transfers.id")
         unique([(d.hospitalId, d.category) for d in self.remainingShortages], "remainingShortages")
+        if self.shortageDetails is not None:
+            unique([(d.hospitalId, d.category) for d in self.shortageDetails], "shortageDetails")
+            remaining = {(d.hospitalId, d.category): d.quantity for d in self.remainingShortages if d.quantity}
+            details = {(d.hospitalId, d.category): d.remaining for d in self.shortageDetails if d.remaining}
+            if remaining != details:
+                raise ValueError("Détails de couverture et déficits restants incohérents")
         transfers = {t.id: t for t in self.transfers}
         pickups, deliveries = set(), set()
         load = 0

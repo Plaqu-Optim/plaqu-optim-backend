@@ -8,6 +8,7 @@ from plaqu_optim.visit_modes import VisitMode
 from plaqu_optim.models import (
     CostParameters, Demand, Distance, Hospital, Lot, Scenario, Transfer,
 )
+from plaqu_optim.stock import prepare_stock
 from plaqu_optim.tabu import optimize_tabu
 from plaqu_optim.validator import validate_plan
 
@@ -47,6 +48,19 @@ def optimize_scenario(scenario_data: dict, parameters: dict) -> dict:
     if not validation.is_valid:
         raise ValueError("L'optimizer a renvoyé une tournée infaisable")
     breakdown = evaluate_plan(scenario, plan)
+    # Même réservation locale que evaluate_plan. La différence représente les
+    # livraisons interhospitalières effectivement retenues dans le plan.
+    initial = prepare_stock(scenario).deficits
+    shortage_details = []
+    for (hospital, category), shortage in sorted(initial.items()):
+        remaining = breakdown.remaining_shortages[hospital, category]
+        delivered = shortage - remaining
+        status = "covered" if remaining == 0 else "partial" if delivered else "uncovered"
+        shortage_details.append({
+            "hospitalId": hospital, "category": category,
+            "initialShortage": shortage, "delivered": delivered,
+            "remaining": remaining, "status": status,
+        })
 
     transfers = {transfer.id: transfer for transfer in plan.transfers}
     lots = {lot.id: lot for lot in scenario.lots}
@@ -89,6 +103,7 @@ def optimize_scenario(scenario_data: dict, parameters: dict) -> dict:
             {"hospitalId": hospital, "category": category, "quantity": quantity}
             for (hospital, category), quantity in sorted(breakdown.remaining_shortages.items()) if quantity
         ],
+        "shortageDetails": shortage_details,
         "expiredUnits": sum(breakdown.expired_by_lot.values()),
         "distanceKm": breakdown.distance_km,
         "costBreakdown": {"transport": breakdown.transport, "shortage": breakdown.shortage,

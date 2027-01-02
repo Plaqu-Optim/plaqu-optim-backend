@@ -13,7 +13,7 @@ router = APIRouter(tags=["optimisation"], dependencies=[Depends(get_current_user
 logger = logging.getLogger(__name__)
 
 
-@router.post("/optimize", response_model=OptimizationResult)
+@router.post("/optimize", response_model=OptimizationResult, response_model_exclude_unset=True)
 def optimize(body: Scenario, request: Request) -> OptimizationResult:
     """Valider le contrat B2, déléguer le calcul au moteur et valider sa sortie."""
     scenario = body.model_dump(mode="json", exclude={"searchParameters"})
@@ -29,7 +29,12 @@ def optimize(body: Scenario, request: Request) -> OptimizationResult:
         raise HTTPException(502, "Le calcul d'optimisation a échoué") from exc
 
     try:
-        return OptimizationResult.model_validate(execution.result)
+        result = OptimizationResult.model_validate(execution.result)
+        # Conserver le défaut V1 tout en omettant shortageDetails pour les
+        # moteurs ou réponses historiques qui ne le fournissent pas.
+        if "initialGreedy" not in result.model_fields_set:
+            result.initialGreedy = None
+        return result
     except (AttributeError, TypeError, ValidationError) as exc:
         logger.exception("Résultat du moteur invalide")
         raise HTTPException(502, "Le moteur a renvoyé un résultat invalide") from exc

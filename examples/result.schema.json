@@ -45,6 +45,14 @@
         },
         "category": {
           "enum": [
+            "O-",
+            "O+",
+            "A-",
+            "A+",
+            "B-",
+            "B+",
+            "AB-",
+            "AB+",
             "X",
             "Y"
           ],
@@ -107,6 +115,14 @@
         },
         "category": {
           "enum": [
+            "O-",
+            "O+",
+            "A-",
+            "A+",
+            "B-",
+            "B+",
+            "AB-",
+            "AB+",
             "X",
             "Y"
           ],
@@ -133,6 +149,69 @@
         "loadAfter"
       ],
       "title": "Operation",
+      "type": "object"
+    },
+    "ShortageDetail": {
+      "additionalProperties": false,
+      "description": "Couverture par demande apr\u00e8s r\u00e9servation locale et transferts du plan.",
+      "properties": {
+        "hospitalId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Hospitalid",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "O-",
+            "O+",
+            "A-",
+            "A+",
+            "B-",
+            "B+",
+            "AB-",
+            "AB+",
+            "X",
+            "Y"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "initialShortage": {
+          "minimum": 0,
+          "title": "Initialshortage",
+          "type": "integer"
+        },
+        "delivered": {
+          "minimum": 0,
+          "title": "Delivered",
+          "type": "integer"
+        },
+        "remaining": {
+          "minimum": 0,
+          "title": "Remaining",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "covered",
+            "partial",
+            "uncovered"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hospitalId",
+        "category",
+        "initialShortage",
+        "delivered",
+        "remaining",
+        "status"
+      ],
+      "title": "ShortageDetail",
       "type": "object"
     },
     "Transfer": {
@@ -168,6 +247,14 @@
         },
         "category": {
           "enum": [
+            "O-",
+            "O+",
+            "A-",
+            "A+",
+            "B-",
+            "B+",
+            "AB-",
+            "AB+",
             "X",
             "Y"
           ],
@@ -302,6 +389,21 @@
         }
       ],
       "default": null
+    },
+    "shortageDetails": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/ShortageDetail"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Shortagedetails"
     }
   },
   "required": [
