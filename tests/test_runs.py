@@ -14,6 +14,18 @@ def engine(scenario, parameters, seed):
     return EngineExecution({"cost": 22, "receivedSeed": seed}, "test-engine-v1")
 
 
+def test_create_run_is_listed_once_and_refresh_does_not_insert(tmp_path):
+    with TestClient(create_app(tmp_path / "history.sqlite3", engine)) as client:
+        created = client.post("/runs", json=PAYLOAD)
+        assert created.status_code == 201
+        run = created.json()
+        assert run["result"]["cost"] == 22
+        for _ in range(2):
+            history = client.get("/runs")
+            assert history.status_code == 200
+            assert [item["id"] for item in history.json()] == [run["id"]]
+
+
 def test_save_read_replay_and_reopen(tmp_path):
     path = tmp_path / "history.sqlite3"
     application = create_app(path, engine)
